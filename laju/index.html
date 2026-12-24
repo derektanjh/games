@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laju GP</title>
+<meta name="description" content="A 3D racing game with three Malaysian circuits, two-player split screen and ghost challenges.">
+<meta name="claude:search" content="Laju GP is a 3D car racing game with three circuits: a sunset beach road, tea hills and a rainy city night. Race five rivals, play two-player split screen on one phone, or set a time and send your ghost as a link for someone else to beat. Arcade kart-style driving with drifting and boosts.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laju GP">
+<meta name="theme-color" content="#14161a">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+:root{color-scheme:dark;--red:#e8362b;--white:#fffdf8;--ink:#14161a;--yel:#ffd21f;--big:italic 900 1em/1 "Saira Condensed",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#14161a;color:var(--white);font:600 17px/1.25 "Saira Condensed","Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;touch-action:manipulation}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1{font:var(--big);font-size:clamp(58px,17vw,104px);line-height:.84;margin:0;text-shadow:0 3px 0 #7a130d,0 8px 26px #0007}
+#load{position:fixed;inset:0;z-index:20;background:var(--red);display:grid;place-content:center;gap:16px;text-align:center;transition:opacity .4s}
+#load::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:repeating-conic-gradient(var(--white) 0 25%,var(--ink) 0 50%) 0 0/48px 48px}
+#load.off{opacity:0;pointer-events:none}#load h1{text-shadow:0 4px 0 #8f1a13}
+#bar{width:min(290px,72vw);height:14px;border-radius:7px;background:#0004;overflow:hidden;margin:auto}#bar i{display:block;height:100%;width:0;background:var(--white);transition:width .25s}
+/* menu */
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(#0b0d12b0,#0000 26%,#0000 44%,#0b0d12e6 74%);overflow:auto;touch-action:pan-y}
+#menu h1{font-size:clamp(46px,13vw,84px)}
+#box{display:grid;gap:10px;width:100%;max-width:460px;margin-inline:auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#0b0d12b8;border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:42px;border-radius:9px;font-weight:700;font-size:17px;padding:0 4px;line-height:1.05}
+.seg button[aria-pressed=true]{background:var(--white);color:var(--ink)}
+#car{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}
+#car button{height:52px;border-radius:50%;background:#0b0d12a8;display:grid;place-items:center}#car svg{width:22px;height:22px}
+#cn{font:var(--big);font-size:29px;font-weight:800;display:block;text-shadow:0 2px 8px #000a}#cd{text-shadow:0 1px 6px #000c}
+#cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+#cols button{height:34px;border-radius:8px;border:2px solid #fff5;position:relative}#cols button::before{content:"";position:absolute;inset:-6px -3px}
+#cols button[aria-pressed=true]{border:4px solid var(--white);box-shadow:0 0 0 2px var(--ink)}
+#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tracks button{text-align:left;border-radius:12px;padding:8px 10px 9px;background:#0b0d12b8;border:3px solid #0000;display:grid;align-content:start;line-height:1.08}
+#tracks canvas{width:44px;height:44px;margin:0 0 4px -3px}#tracks b{font-size:17px;font-weight:700}#tracks span{font-size:14px;opacity:.86}
+#tracks button[aria-pressed=true]{background:var(--h);border-color:var(--white);color:#101216}#tracks button[aria-pressed=true] canvas{filter:brightness(0)}
+.go{min-height:58px;border-radius:14px;background:var(--red);font:var(--big);font-size:28px;font-weight:800;width:100%;box-shadow:inset 0 -5px 0 #a81c13}.go:active{box-shadow:none;transform:translateY(3px)}
+#info{margin:0;text-align:center;text-shadow:0 1px 6px #000}
+.low{display:flex;justify-content:center;gap:8px}.lnk{min-height:44px;padding:0 14px;border-radius:10px}
+@media(min-aspect-ratio:1/1){#menu{background:linear-gradient(90deg,#0b0d1200 42%,#0b0d12d0 66%);display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);align-items:center}#menu h1{align-self:start}#box{margin:0}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#box{gap:6px}#tracks canvas{display:none}#tracks span{display:none}.go{min-height:46px;font-size:23px}.seg button{min-height:36px}#cd{display:none}#cols button{height:28px}#hp2{display:none}#menu{align-items:start}#menu h1{font-size:54px}}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#box{gap:7px}#tracks span{display:none}#hp2{min-height:34px}}
+/* in the race */
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}
+.p{position:absolute;text-shadow:0 2px 6px #000b;overflow:hidden;--sb:env(safe-area-inset-bottom,0px)}
+.p .tl{position:absolute;left:16px;top:calc(12px + env(safe-area-inset-top,0px))}.pos{font:var(--big);font-size:62px;line-height:.86}.of{font-size:18px;margin-left:5px}
+.lap,.tm{font-size:18px;font-variant-numeric:tabular-nums}.gap{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:7px;background:var(--red);text-shadow:none;font-variant-numeric:tabular-nums}.gap[data-a="1"]{background:#137a43}
+.map{position:absolute;right:10px;top:calc(60px + env(safe-area-inset-top,0px));width:88px;height:88px}
+.spd{position:absolute;right:18px;bottom:calc(140px + var(--sb));text-align:right;font-size:16px;line-height:1}.kmh{font:var(--big);font-size:42px;display:block;font-variant-numeric:tabular-nums}
+.pad{position:absolute;left:14px;bottom:calc(26px + var(--sb));width:196px;height:96px;pointer-events:auto;touch-action:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pad i{border-radius:18px;background:#0b0d1270;border:2.5px solid #fff9;display:grid;place-items:center}.pad svg{width:34px;height:34px}
+.pad[data-on=l] i:first-child,.pad[data-on=r] i:last-child{background:var(--white);color:var(--ink)}
+.drift{position:absolute;right:16px;bottom:calc(24px + var(--sb));width:102px;height:102px;border-radius:50%;pointer-events:auto;touch-action:none;font:var(--big);font-size:25px;font-weight:800;background:radial-gradient(circle,#c4241bea 0 60%,#0000 61%),conic-gradient(var(--k,#3ec8ff) calc(var(--c,0)*360deg),#fff6 0);--k:#3ec8ff}
+.drift[data-n="2"]{--k:#ff9a1f}.drift[data-n="3"]{--k:#ff4fcf}.drift.on{transform:scale(.94)}
+.say{position:absolute;left:5%;right:5%;top:27%;text-align:center;font:var(--big);font-size:clamp(36px,11vw,64px);opacity:0;transition:opacity .22s;text-shadow:0 3px 0 #0008,0 6px 22px #000b}.say small{display:block;font:700 19px/1.3 "Saira Condensed",sans-serif;margin-top:6px}
+.pop{position:absolute;left:0;right:0;top:47%;text-align:center;font:var(--big);font-size:30px;font-weight:800;opacity:0;color:#8fe2ff}.pop[data-n="2"]{color:#ffc06a}.pop[data-n="3"]{color:#ff9be4}.pop.go{animation:pp .9s}@keyframes pp{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(-14px)}}
+.small .pos{font-size:46px}.small .map{width:72px;height:72px;top:10px}.small .spd{bottom:calc(120px + var(--sb))}.small .kmh{font-size:32px}.small .pad{width:172px;height:82px;bottom:16px}.small .drift{width:88px;height:88px;bottom:14px;font-size:22px}.small .say{font-size:38px;top:22%}
+#pz{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;background:#0b0d1299;pointer-events:auto;display:grid;place-items:center;z-index:4}#pz::before{content:"";width:13px;height:15px;border:solid var(--white);border-width:0 5px}
+.two #pz{left:50%;right:auto;top:12px;margin-left:-22px}.two:not(.port) .p:last-child .tl{left:36px}.two:not(.port) .p:not(:last-child) .map{right:34px}
+.two.port #pz{top:50%;margin-top:-22px;background:#0b0d12e0}
+.two #hud::after{content:"";position:absolute;background:var(--white);left:50%;top:0;bottom:0;width:4px;margin-left:-2px}.two.port #hud::after{left:0;right:0;width:auto;margin:0;top:50%;bottom:auto;height:4px;margin-top:-2px}
+.modal{position:fixed;inset:0;z-index:8;background:#0b0d12c4;display:grid;place-items:center;padding:16px;overflow:auto}.modal>div{width:min(400px,100%);display:grid;gap:10px}
+.modal h2{font:var(--big);font-size:46px;margin:0 0 4px;text-align:center}.alt{min-height:50px;border-radius:12px;background:#ffffff22;font-weight:700;font-size:19px}
+#list{list-style:none;margin:0 0 4px;padding:0;background:var(--white);color:var(--ink);border-radius:14px;overflow:hidden}#list li{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:9px 14px;font-size:19px;font-variant-numeric:tabular-nums}#list.duo li{grid-template-columns:1fr auto}#list.duo span:first-child{display:none}#list li+li{border-top:1px solid #0002}#list li.me{background:var(--yel);font-weight:700}
+#duel{display:grid;gap:8px}#duel label{display:grid;gap:4px}input{font:inherit;font-size:18px;min-height:46px;border-radius:10px;border:0;padding:0 13px;background:var(--white);color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}#sent{margin:0;text-align:center;min-height:1.25em}
+@media(hover:hover) and (pointer:fine){.pad{display:none}.drift{pointer-events:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="load"><h1>Laju GP</h1><div id="bar"><i></i></div><div id="lt" role="status">Opening the pit lane</div></div>
+
+<div id="menu" hidden>
+<h1>Laju GP</h1>
+<div id="box">
+<div id="who" class="seg" hidden><button>Player 1</button><button>Player 2</button></div>
+<div id="car"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="cn"></b><span id="cd"></span></div><button id="next" aria-label="Next car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button></div>
+<div id="cols"></div>
+<div id="tracks"></div>
+<div id="modes" class="seg"><button>Race</button><button>2 players</button><button>Ghost duel</button></div>
+<div id="lev" class="seg"><button>Just us</button><button>Easy</button><button>Medium</button><button>Hard</button></div>
+<p id="info" hidden></p>
+<button id="go" class="go">Race</button>
+<div class="low"><button id="hp2" class="lnk"></button></div>
+</div>
+</div>
+
+<div id="hud" hidden><button id="pz" aria-label="Pause"></button></div>
+<template id="hud1"><section class="p">
+<div class="tl"><span class="pos"></span><span class="of"></span><div class="lap"></div><div class="tm"></div><div class="gap" hidden></div></div>
+<canvas class="map" width="176" height="176"></canvas>
+<div class="spd"><span class="kmh">0</span>km/h</div>
+<div class="say" role="status"></div><div class="pop"></div>
+<div class="pad" aria-label="Steer"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3v18L4 12z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3v18l13-9z"/></svg></i></div>
+<button class="drift">Drift</button>
+</section></template>
+
+<div id="pause" class="modal" hidden><div><h2>Paused</h2><button id="on" class="go">Carry on</button><button id="redo" class="alt">Start again</button><button id="hp" class="alt"></button><button id="fl" class="alt" hidden></button><button id="sd" class="alt"></button><button id="mu" class="alt"></button><button id="home1" class="alt">Back to menu</button></div></div>
+<div id="end" class="modal" hidden><div><h2 id="et"></h2><ol id="list"></ol>
+<div id="duel" hidden><label>Your name on the ghost<input id="nm" maxlength="12" autocomplete="off" placeholder="Name"></label><button id="send" class="go"></button><input id="raw" readonly hidden aria-label="Challenge link"><p id="sent" role="status"></p></div>
+<button id="again" class="go">Race again</button><button id="home2" class="alt">Back to menu</button></div></div>
+
+<script src="look.js"></script><script src="geo.js"></script><script src="course.js"></script><script src="scene.js"></script><script src="race.js"></script>
+</body>
+</html>
