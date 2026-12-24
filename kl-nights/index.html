@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KL Nights</title>
+<meta name="description" content="A small 3D open-world driving game in a city at dusk.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KL Nights">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="claude:search" content="KL Nights is a small 3D open-world driving game set in a low-poly city at dusk. Walk around, get into cars or a motorbike, drift, jump ramps, outrun the police and take on food delivery, street race and tow truck missions for money. Touch joystick or keyboard. Orange sky, shophouses, neon signs and an elevated train; in the style of early open-world crime games, without weapons.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Bungee&display=swap">
+<style>
+:root{color-scheme:dark;--sign:#00623b;--white:#fffdf5;--sun:#ffb23e;--red:#e5312b;--ink:#12241d;--big:Bungee,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#e8895f;color:var(--white);font:500 16px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}[hidden]{display:none!important}
+.sign{background:var(--sign);border:2.5px solid var(--white);border-radius:12px;box-shadow:0 0 0 3px var(--sign)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load,#title{position:fixed;inset:0;display:grid;justify-items:center;padding:24px;text-align:center}
+#load{background:linear-gradient(#1f4c5c,#e8795a 62%,#ffcb80);place-content:center;gap:16px;z-index:9;transition:opacity .5s}
+#load.off{opacity:0;pointer-events:none}
+h1{font:400 clamp(44px,13vw,84px)/.92 var(--big);margin:0;text-shadow:0 4px 0 #7a2417,0 10px 26px #0006}
+#bar{width:min(280px,70vw);height:16px;border-radius:9px;background:#0004;overflow:hidden;border:2px solid var(--white);margin:auto}
+#bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+#title{align-content:space-between;padding-block:9vh 5vh;z-index:5;background:linear-gradient(#14323ccc,#0000 40%,#0000 62%,#3b120acc)}
+#title p{margin:10px auto 18px;max-width:34ch;text-shadow:0 1px 6px #000a}
+.go{display:block;width:min(300px,78vw);min-height:58px;margin:auto;border-radius:16px;background:var(--sun);color:#401a05;font:400 21px var(--big);box-shadow:0 6px 0 #a85f06}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a85f06}
+</style>
+<canvas id="gl"></canvas>
+<div id="load"><h1>KL<br>Nights</h1><div id="bar"><i></i></div><div id="lt" role="status">Warming up the engine</div></div>
+<div id="title" hidden><h1>KL<br>Nights</h1><div><p id="help"></p><button class="go" id="play">Hit the road</button></div></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#map{position:absolute;left:12px;top:12px;width:124px;height:124px;border-radius:50%;border:3px solid var(--white);background:#26343a;box-shadow:0 3px 10px #0006}
+#tr{position:absolute;right:12px;top:10px;text-align:right;text-shadow:0 2px 5px #000b}
+#cash{font:400 25px/1.1 var(--big)}#heat{display:flex;gap:5px;justify-content:flex-end;margin-top:6px}
+#heat i{width:19px;height:13px;border-radius:7px 7px 3px 3px;background:#0006;border:1.5px solid #fff8}
+#heat i.on{background:var(--red);border-color:#fff;animation:bl .5s infinite alternate}#heat i.on:nth-child(even){animation-delay:.25s}@keyframes bl{to{background:#2b7cff}}
+#pz{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#0006;margin-top:9px;display:inline-grid;place-items:center}
+#pz::before{content:"";width:13px;height:15px;border:solid var(--white);border-width:0 5px}
+#job{position:absolute;left:50%;top:146px;transform:translateX(-50%);padding:7px 15px;text-align:center;width:max-content;max-width:calc(100% - 40px)}
+#job b{font:400 17px/1.15 var(--big);display:block}#job span{font-size:15px}
+#say{position:absolute;left:50%;top:33%;transform:translateX(-50%);font:400 clamp(24px,7.5vw,46px)/1.05 var(--big);text-align:center;width:92%;text-shadow:0 3px 0 #5b1a10,0 6px 20px #000a;transition:opacity .25s;opacity:0}
+#say small{display:block;font:700 17px/1.35 Barlow,system-ui,sans-serif;text-shadow:0 1px 6px #000;margin-top:5px}
+#pops{position:absolute;left:50%;top:50%;transform:translateX(-50%);font-weight:700;font-size:18px;text-align:center;text-shadow:0 1px 4px #000c;width:260px}
+#pops div{animation:pop 1.5s forwards}@keyframes pop{0%{opacity:0;transform:translateY(12px)}15%{opacity:1;transform:none}75%{opacity:1}to{opacity:0;transform:translateY(-22px)}}
+#spd{position:absolute;right:16px;bottom:calc(206px + env(safe-area-inset-bottom,0px));text-align:right;font:400 34px/1 var(--big);text-shadow:0 2px 6px #000b}#spd small{font:700 14px Barlow,sans-serif;display:block}
+#hp{width:84px;height:7px;background:#0007;border-radius:4px;overflow:hidden;margin:6px 0 0 auto}#hp i{display:block;height:100%;background:#7ee08a}
+#stick{position:absolute;left:28px;bottom:42px;width:126px;height:126px;border-radius:50%;background:#0003;border:3px solid #fff9}
+#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fffdf5dd;box-shadow:0 3px 8px #0007}
+#btn{position:absolute;right:16px;bottom:36px;display:grid;grid-template-columns:66px 92px;gap:10px;align-items:end;justify-items:end}
+#btn button{pointer-events:auto;border-radius:50%;width:66px;height:66px;background:#0005;border:3px solid #fff9;font-weight:700;font-size:15px;line-height:1.05;padding:0}
+#btn #a{width:92px;height:92px;grid-row:1/3;grid-column:2;background:#e5312bcc;font-size:17px;align-self:end}
+#btn #e{background:#00623bdd}#btn button.dn{background:var(--sun);color:#401a05}
+#ask{position:absolute;left:50%;bottom:226px;transform:translateX(-50%);width:min(330px,calc(100% - 32px));padding:12px 14px;pointer-events:auto}
+#ask b{font:400 19px/1.1 var(--big);display:block}#ask p{margin:4px 0 10px;font-size:15px}
+#ask button{width:100%;min-height:46px;border-radius:10px;background:var(--sun);color:#401a05;font:400 17px var(--big)}
+@media(max-height:520px){#job{top:12px}#ask{bottom:12px}#stick{bottom:20px}#btn{bottom:16px}#spd{bottom:auto;top:112px}#map{width:104px;height:104px}}
+@media(hover:hover) and (pointer:fine){#stick,#btn{display:none}#spd{bottom:20px}#ask{bottom:28px}}
+</style>
+<div id="hud" hidden>
+<canvas id="map" width="248" height="248" aria-label="Map"></canvas>
+<div id="tr"><div id="cash">RM 0</div><div id="heat"><i></i><i></i><i></i><i></i><i></i></div><button id="pz" aria-label="Pause"></button></div>
+<div id="job" class="sign" hidden><b></b><span></span></div>
+<div id="say"></div><div id="pops"></div>
+<div id="spd"><span></span><small>km/h</small><div id="hp"><i></i></div></div>
+<div id="stick"><i></i></div>
+<div id="btn"><button id="h">Horn</button><button id="a">Drift</button><button id="e">Get in</button></div>
+<div id="ask" class="sign" hidden><b></b><p></p><button></button></div>
+</div>
+<style>
+.modal{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#0b1c1599;overflow:auto;touch-action:auto}
+.modal>div{width:100%;max-width:370px;padding:18px}
+h2{font:400 27px/1.05 var(--big);margin:0 0 10px}.modal p{margin:0 0 12px}
+.modal button.r{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border-radius:10px;background:#ffffff24;margin-bottom:9px;font-weight:700;text-align:left}
+.modal button.r[disabled]{opacity:.45}.modal .go{width:100%;min-height:50px;margin-top:12px}
+#cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}#cols button{height:44px;border-radius:10px;border:3px solid #fff9}
+</style>
+<div class="modal" id="pause" hidden><div class="sign"><h2>Paused</h2><p id="stats"></p><p id="help2"></p><button class="r" id="snd"></button><button class="r" id="mus"></button><button class="r" id="free">Stuck? Tow me back to a road</button><button class="go" id="on">Carry on</button></div></div>
+<div class="modal" id="shop" hidden><div class="sign"><h2>Bengkel Laju</h2><p id="sm"></p><button class="r" id="fix"><span>Repair the car</span><span>RM 50</span></button><button class="r" id="eng"><span></span><span></span></button><p style="margin-bottom:6px"><b>Respray, RM 100.</b> The police lose track of you.</p><div id="cols"></div><button class="go" id="out">Drive out</button></div></div>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

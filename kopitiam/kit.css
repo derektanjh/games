@@ -1,0 +1,20 @@
+:root{color-scheme:light;--milk:#fff8ee;--ink:#37150d;--tart:#ffc02e;--big:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--page,#0b4d44);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tart);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#pause{position:fixed;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center;transform:translate(-50%,-50%)}
+#pause i{width:30px;height:30px;border-radius:50%;background:var(--ink);border:2px solid var(--milk);display:flex;gap:4px;align-items:center;justify-content:center}
+#pause i::before,#pause i::after{content:"";width:3px;height:11px;border-radius:2px;background:var(--milk)}
+.wrap{position:fixed;inset:0;display:grid;padding:16px;pointer-events:none;place-items:center}
+.card{pointer-events:auto;width:100%;max-width:372px;max-height:100%;overflow:auto;background:var(--milk);border-radius:26px;padding:20px;box-shadow:0 7px 0 #0008,0 18px 40px #0006;animation:up .4s cubic-bezier(.2,1.3,.5,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+h1,h2{font:400 40px/1 var(--big);margin:0 0 8px;text-wrap:balance}h2{font-size:34px}p{margin:0 0 16px}
+.go,.alt{display:block;width:100%;min-height:52px;border-radius:17px;font:400 21px var(--big);transition:transform .08s,box-shadow .08s}
+.go{background:var(--tart);box-shadow:0 5px 0 #c67c00}.alt{background:#f1dfca;box-shadow:0 5px 0 #d2b492;margin-top:13px;font-size:18px;min-height:46px}
+.go:active,.alt:active{transform:translateY(4px);box-shadow:0 1px 0 #a86a00}
+.dare{background:#ffd0d7;border-radius:17px;padding:13px 15px;margin-bottom:14px}.dare b{display:block;font:400 22px/1.15 var(--big);margin-top:2px;min-height:51px}
+.dare button{background:none;padding:10px 0 2px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
