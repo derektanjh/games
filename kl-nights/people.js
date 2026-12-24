@@ -60,4 +60,4 @@ function put(p,o,time){const k=o.kind,far=o.far,D=ty[far?k+'f':k];if(!D||D.n>=D.
   const a=r+N*12,cl=(j,v,m=1)=>{CC.set(v||'#ffffff');d[a+j]=CC.r*m;d[a+j+1]=CC.g*m;d[a+j+2]=CC.b*m};cl(0,o.top);cl(4,o.bot);cl(8,'#ffffff',o.tone||1);const bk=(time+sd)%(3.1+sd%1.9);d[a+11]=po?.rx&&po.rx<-1?1:bk<.16?1-Math.abs(bk/.08-1):0;d[a+12]=o.helm&&k!=='her'?1:0;
   if(o.helm&&helmN<2){ma.makeTranslation(0,J[5][1]+.105,J[5][2]+.012);mb.copy(M[5]);if(k==='her')ma.scale(V.setScalar(1.05));mb.multiply(ma);helm.setMatrixAt(helmN,mb);helm.setColorAt(helmN++,CC.set(k==='her'?'#e8d9d2':'#23262b'))}}
 const begin=()=>{for(const k in ty)ty[k].n=0;helmN=0},end=()=>{for(const k in ty){const D=ty[k];for(const m of D.mesh)m.count=D.n;if(D.n)D.tb.needsUpdate=true}helm.count=helmN;helm.instanceMatrix.needsUpdate=true;if(helm.instanceColor)helm.instanceColor.needsUpdate=true};
-return{load,init,pace,put,begin,end,wear,CROWD,has:k=>!!ty[k],hipY:k=>(ty[k]?.J[10][1]||.9)*(SC[k]||.96)}})();
+return{load,js,init,pace,put,begin,end,wear,CROWD,has:k=>!!ty[k],hipY:k=>(ty[k]?.J[10][1]||.9)*(SC[k]||.96)}})();
